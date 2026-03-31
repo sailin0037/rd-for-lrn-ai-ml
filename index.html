@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AI/ML Roadmap · Five Laws · 64 Mastery Topics</title>
+    <!-- Distinct fonts: DM Sans (clean) + Space Grotesk (headings) -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0c15;
+            font-family: 'DM Sans', sans-serif;
+            color: #eef2ff;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', monospace;
+            letter-spacing: -0.02em;
+        }
+        /* Sharp cards – no rounded corners */
+        .sharp-card {
+            background: rgba(12, 20, 35, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 200, 255, 0.25);
+            border-radius: 0px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .sharp-card:hover {
+            transform: translateY(-2px);
+            border-color: #0ff;
+            box-shadow: 0 8px 20px rgba(0,255,255,0.2);
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #0ff, #ff6a00);
+            transition: width 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        /* Dropdown styles */
+        .phase-select {
+            background: rgba(12, 20, 35, 0.9);
+            border: 1px solid rgba(0, 200, 255, 0.4);
+            color: #eef2ff;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .phase-select:hover, .phase-select:focus {
+            border-color: #0ff;
+            outline: none;
+            background: rgba(0, 200, 255, 0.1);
+        }
+        /* Expandable details panel */
+        .details-panel {
+            background: rgba(10, 16, 28, 0.95);
+            border-top: 1px solid rgba(0, 255, 255, 0.3);
+            margin-top: 12px;
+            padding: 16px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+        .details-panel p {
+            margin-bottom: 12px;
+        }
+        .details-panel .section-title {
+            font-weight: bold;
+            color: #ff8c42;
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+        .details-panel .section-title:first-of-type {
+            margin-top: 0;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #0ff; border-radius: 3px; }
+        .card-stagger {
+            animation: slideUp 0.35s ease forwards;
+            opacity: 0;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bg-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+        @media (max-width: 640px) { .grid-cols-responsive { grid-template-columns: 1fr; } }
+        @media (min-width: 641px) and (max-width: 1024px) { .grid-cols-responsive { grid-template-columns: repeat(2,1fr); } }
+        @media (min-width: 1025px) { .grid-cols-responsive { grid-template-columns: repeat(3,1fr); } }
+        button { cursor: pointer; }
+        .expand-btn {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .expand-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #0ff;
+        }
+    </style>
+</head>
+<body class="relative">
+<div id="root"></div>
+<div class="bg-noise fixed inset-0 pointer-events-none z-0"></div>
+
+<script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ======================= TOPICS DATA (64 total) =======================
+    const coreNames = [
+        // Phase 1 (22)
+        "Python Fundamentals", "NumPy", "Pandas", "Statistics", "Linear Algebra", "Calculus",
+        "Linear Regression (Deep Dive — Compression Anchor)", "Logistic Regression", "Decision Trees", "Random Forests",
+        "Gradient Boosting (XGBoost, LightGBM, CatBoost)", "Unsupervised Learning (Clustering, PCA, Anomaly Detection)",
+        "Git & Version Control", "Docker Fundamentals", "Basic Model Deployment (FastAPI)", "Environment Management",
+        "Neural Networks from Scratch", "PyTorch Fundamentals", "Optimization Algorithms", "CNNs (Convolutional Neural Networks)",
+        "RNNs (Recurrent Neural Networks)", "Transformers",
+        // Phase 2 (19)
+        "Embeddings", "Vector Databases", "LLMs (Large Language Models)", "Prompt Engineering", "Cost Mathematics for LLMs",
+        "RAG (Retrieval-Augmented Generation)", "Fine-tuning LLMs", "Experiment Tracking", "Model Registry", "Data Versioning",
+        "System Design for ML", "Hybrid Architecture Design", "Caching Strategies", "Fallback Chains", "Load Balancing & Scaling",
+        "API Design for ML Systems", "Monitoring & Observability", "Model Drift Detection", "Logging & Debugging",
+        // Phase 3 (13)
+        "CI/CD for ML", "A/B Testing Frameworks", "Model Evaluation in Production", "Cost Optimization Advanced",
+        "Feature Engineering in Production", "Data Preprocessing Pipelines", "Model Interpretability",
+        "Incident Response & Post-mortems", "Security for ML Systems", "Infrastructure as Code",
+        "Batch Processing & Pipelines", "Streaming Data Processing", "Multi-model Serving"
+    ];
+    const bonusTopics = [
+        "Advanced Agentic Systems (AutoGPT, ReAct, Multi-agent)",
+        "Multimodal Models (Vision-Language, Audio, Video)",
+        "Model Optimization at Scale (Distillation, Quantization, Speculative Decoding)",
+        "AI Security & Red Teaming (Prompt Injection, Adversarial Attacks)",
+        "LLM Evaluation & Observability (LangSmith, DeepEval, Fine-grained Metrics)",
+        "Edge AI & On-Device Deployment (ONNX, TensorFlow Lite, Core ML)",
+        "Federated Learning (Privacy-preserving Distributed Training)",
+        "Neural Architecture Search (AutoML for Custom Architectures)",
+        "Causal Inference in ML (Beyond Correlation)",
+        "ML Infrastructure at Scale (Kubeflow, Ray, Large-scale Orchestration)"
+    ];
+
+    function getCoreMeta(idx) {
+        if (idx < 22) return { phase:"Phase 1", month: idx<6 ? "Month 1" : (idx<12 ? "Month 2" : (idx<16 ? "Month 2.5" : "Month 3")), section: idx<6 ? "The Reasoning Layer" : (idx<12 ? "Classical ML" : (idx<16 ? "Intro MLOps & Deployment" : "Deep Learning Foundations")) };
+        if (idx < 41) return { phase:"Phase 2", month: idx<29 ? "Month 4" : (idx<32 ? "Month 4.5" : "Month 5"), section: idx<29 ? "GenAI & Embeddings" : (idx<32 ? "Advanced MLOps" : "System Design & Production ML") };
+        return { phase:"Phase 3", month:"Month 6-8", section:"Advanced Production" };
+    }
+
+    function generateDetails(name, phase, section) {
+        const isPhase3 = phase === "Phase 3";
+        const isGenAI = phase === "Phase 2" && section.includes("GenAI");
+        const isClassical = phase === "Phase 1" && section === "Classical ML";
+        const isBonus = phase === "Bonus";
+        return {
+            prediction: `"I think ${name} is ${isClassical ? 'just a basic model' : isGenAI ? 'overhyped' : isPhase3 ? 'just deployment' : 'simple'}. It probably fails when real-world complexity hits."`,
+            correction: `${name} is about ${isPhase3 ? 'reliability, observability, and business impact' : isGenAI ? 'embedding geometry, retrieval, and cost-aware reasoning' : isClassical ? 'understanding assumptions and failure modes' : 'building robust mental models'}. Mastery comes from ${isBonus ? 'integrating cutting-edge research' : 'practicing with real production scenarios'}.`,
+            why: `Developed to solve ${isPhase3 ? 'the gap between notebook and production' : isGenAI ? 'static representations and lack of generalisation' : isClassical ? 'the need for interpretable, well-understood algorithms' : 'a core challenge in AI/ML'}. ${name} emerged from ${isBonus ? 'years of research in distributed systems and AI safety' : 'decades of statistical and computational progress'}.`,
+            assumptions: `It assumes ${isPhase3 ? 'infrastructure is stable, monitoring is in place, and pipelines are deterministic' : isGenAI ? 'your embeddings capture semantic similarity and the model is sufficiently aligned' : isClassical ? 'data is i.i.d., features are meaningful, and the model class fits' : 'the underlying mathematics hold and implementations are correct'}.`,
+            failures: `Silent failures include ${isPhase3 ? 'data drift, concept drift, and cascading errors' : isGenAI ? 'hallucination, retrieval mismatch, and cost explosions' : isClassical ? 'overfitting, underfitting, and undetected data leakage' : 'numerical instability, bias, and unrealistic assumptions'}. These often go unnoticed until they cause significant damage.`,
+            replaces: `When it breaks, adopt ${isPhase3 ? 'feature stores, canary deployments, and automated retraining' : isGenAI ? 'hybrid search, fine-tuning, or agentic flows' : isClassical ? 'regularization, ensembles, or more advanced architectures' : 'better infrastructure, formal verification, or alternative paradigms'}.`,
+            mastery: `Deep mastery involves ${isPhase3 ? 'designing end-to-end systems with SLOs and incident response' : isGenAI ? 'building production RAG pipelines with rigorous eval and cost optimisation' : isClassical ? 'implementing from scratch and teaching failure modes' : 'understanding the cutting edge and contributing to open-source'}.`,
+            stakes: `Build in public: ${isPhase3 ? 'deploy a model, let it fail, then write a post-mortem' : isGenAI ? 'launch an LLM app, track costs, share the economics' : isClassical ? 'benchmark a naive vs optimised version, share surprising insights' : 'try to break existing systems and publish your red-teaming results'}.`,
+            human: `You must judge ${isPhase3 ? 'rollback criteria, business tradeoffs, and reliability thresholds' : isGenAI ? 'quality vs cost, prompt vs fine-tune, and safety boundaries' : isClassical ? 'model complexity, interpretability needs, and when to apply' : 'the ethical implications, security trade-offs, and adoption strategy'}.`,
+            ai: `AI handles ${isPhase3 ? 'monitoring configs, CI/CD pipelines, and cost analysis' : isGenAI ? 'embedding generation, prompt templating, and retrieval evaluation' : isClassical ? 'matrix math, hyperparameter sweeps, and boilerplate code' : 'experiment orchestration, large-scale data processing, and baseline implementations'}.`
+        };
+    }
+
+    // Build topics array
+    let allTopics = coreNames.map((name, idx) => {
+        const meta = getCoreMeta(idx);
+        const details = generateDetails(name, meta.phase, meta.section);
+        let subtopics = "Core concepts & practical applications";
+        if (name === "Python Fundamentals") subtopics = "Reading code • Debugging • Best practices";
+        if (name === "NumPy") subtopics = "Array thinking • Vectorization • Broadcasting";
+        if (name === "Pandas") subtopics = "DataFrame ops • GroupBy • merge • cleaning";
+        if (name === "Transformers") subtopics = "Self-attention • Positional encoding • Multi-head";
+        if (name.includes("LLM")) subtopics = "Pre-training • Fine-tuning • RLHF • Architectures";
+        if (name === "RAG") subtopics = "Chunking • Dense/sparse retrieval • Hybrid search • Re-ranking";
+        if (name === "CI/CD for ML") subtopics = "Blue-green • Canary • Automated ML testing";
+        return {
+            id: idx+1,
+            phase: meta.phase,
+            month: meta.month,
+            section: meta.section,
+            name: name,
+            subtopics: subtopics,
+            details: details
+        };
+    });
+
+    bonusTopics.forEach((name, idx) => {
+        const id = 55 + idx;
+        const details = generateDetails(name, "Bonus", "Elite AI");
+        let subtopics = "Cutting-edge research & industry practice";
+        if (name.includes("Agentic")) subtopics = "AutoGPT, ReAct, Multi-agent coordination, Tool use";
+        if (name.includes("Multimodal")) subtopics = "Vision-language, Audio, Video, Fusion architectures";
+        if (name.includes("Optimization")) subtopics = "Distillation, Quantization, Speculative Decoding";
+        if (name.includes("Security")) subtopics = "Prompt injection, Adversarial robustness, Red teaming";
+        if (name.includes("Evaluation")) subtopics = "LangSmith, DeepEval, Fine-grained metrics";
+        if (name.includes("Edge")) subtopics = "ONNX, TensorFlow Lite, Core ML, WebGPU";
+        if (name.includes("Federated")) subtopics = "Privacy-preserving, Secure aggregation, Decentralized";
+        if (name.includes("Neural Architecture")) subtopics = "AutoML, Differentiable architecture search";
+        if (name.includes("Causal")) subtopics = "Structural causal models, Counterfactuals, Do-calculus";
+        if (name.includes("Infrastructure")) subtopics = "Kubeflow, Ray, Large-scale orchestration";
+        allTopics.push({
+            id: id,
+            phase: "Bonus",
+            month: "Elite",
+            section: "Advanced AI",
+            name: name,
+            subtopics: subtopics,
+            details: details
+        });
+    });
+
+    const topics = allTopics;
+
+    // Components
+    const SharpCard = ({ children, className = "" }) => (
+        <div className={`sharp-card p-5 ${className}`}>{children}</div>
+    );
+
+    const PhaseProgress = ({ phase, completed, total }) => {
+        const percent = total ? (completed/total)*100 : 0;
+        return (
+            <div className="w-full">
+                <div className="flex justify-between text-xs font-medium"><span className="uppercase tracking-wider text-gray-200">{phase}</span><span className="text-gray-300">{completed}/{total}</span></div>
+                <div className="h-1.5 bg-white/10 mt-1 overflow-hidden"><div className="h-full progress-fill" style={{ width: `${percent}%` }}></div></div>
+            </div>
+        );
+    };
+
+    const TopicCard = ({ topic, completed, onToggle, isExpanded, onExpand }) => {
+        const handleCheck = (e) => { e.stopPropagation(); onToggle(topic.id); };
+        const handleExpand = (e) => { e.stopPropagation(); onExpand(topic.id); };
+        const d = topic.details;
+
+        return (
+            <div className="sharp-card cursor-pointer group transition-all h-full flex flex-col">
+                <div className="flex justify-between items-start gap-2">
+                    <div className="flex-1">
+                        <div className="flex flex-wrap gap-2 mb-2">
+                            <span className="text-[11px] font-mono bg-cyan-500/20 text-cyan-300 px-2 py-0.5">{topic.phase} · {topic.month}</span>
+                            <span className="text-[11px] font-mono bg-orange-500/20 text-orange-300 px-2 py-0.5">{topic.section}</span>
+                        </div>
+                        <h3 className="text-base md:text-lg font-bold text-white group-hover:text-cyan-300 transition">{topic.name}</h3>
+                        <p className="text-gray-300 text-xs mt-2 line-clamp-2 opacity-80">{topic.subtopics}</p>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <button onClick={handleCheck} className={`w-8 h-8 flex items-center justify-center transition-all ${completed ? 'bg-cyan-400 text-black' : 'bg-white/10 text-white/50 hover:bg-white/20'}`}>
+                            <i className={`fas ${completed ? 'fa-check-circle' : 'fa-circle'}`}></i>
+                        </button>
+                        <button onClick={handleExpand} className="expand-btn text-cyan-300 text-xs">
+                            {isExpanded ? '▲ Hide' : '▼ Details'}
+                        </button>
+                    </div>
+                </div>
+                {isExpanded && (
+                    <div className="details-panel mt-3">
+                        <div className="section-title">🔮 PREDICTION</div>
+                        <p>{d.prediction}</p>
+                        <div className="section-title">⚡ CORRECTION</div>
+                        <p>{d.correction}</p>
+                        <div className="section-title">📜 WHY INVENTED</div>
+                        <p>{d.why}</p>
+                        <div className="section-title">⚠️ ASSUMPTIONS</div>
+                        <p>{d.assumptions}</p>
+                        <div className="section-title">💥 SILENT FAILURES</div>
+                        <p>{d.failures}</p>
+                        <div className="section-title">🔄 REPLACEMENTS</div>
+                        <p>{d.replaces}</p>
+                        <div className="section-title">🏆 MASTERY STRATEGY</div>
+                        <p>{d.mastery}</p>
+                        <div className="section-title">🎯 BUILD IN PUBLIC</div>
+                        <p>{d.stakes}</p>
+                        <div className="section-title">🧠 HUMANS JUDGE</div>
+                        <p>{d.human}</p>
+                        <div className="section-title">🤖 AI HANDLES</div>
+                        <p>{d.ai}</p>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    const App = () => {
+        const [progress, setProgress] = useState({});
+        const [activePhase, setActivePhase] = useState("Phase 1");
+        const [search, setSearch] = useState("");
+        const [expandedTopicId, setExpandedTopicId] = useState(null);
+
+        useEffect(() => {
+            const saved = localStorage.getItem("ml_roadmap_final_v2");
+            if (saved) setProgress(JSON.parse(saved));
+            else {
+                const empty = {};
+                topics.forEach(t => empty[t.id] = false);
+                setProgress(empty);
+            }
+        }, []);
+
+        const toggleTopic = (id) => {
+            const updated = { ...progress, [id]: !progress[id] };
+            setProgress(updated);
+            localStorage.setItem("ml_roadmap_final_v2", JSON.stringify(updated));
+        };
+
+        const toggleExpand = (id) => {
+            setExpandedTopicId(expandedTopicId === id ? null : id);
+        };
+
+        const resetProgress = () => {
+            if (confirm("Reset all progress?")) {
+                const empty = {};
+                topics.forEach(t => empty[t.id] = false);
+                setProgress(empty);
+                localStorage.setItem("ml_roadmap_final_v2", JSON.stringify(empty));
+            }
+        };
+
+        const completedCount = Object.values(progress).filter(v => v === true).length;
+        const totalTopics = topics.length;
+        const overallPercent = (completedCount/totalTopics)*100;
+
+        const phaseStats = (phase) => {
+            const pts = topics.filter(t => t.phase === phase);
+            const comp = pts.filter(t => progress[t.id]).length;
+            return { completed: comp, total: pts.length };
+        };
+
+        const phases = ["Phase 1", "Phase 2", "Phase 3", "Bonus"];
+        const filtered = topics.filter(t => t.phase === activePhase && (t.name.toLowerCase().includes(search.toLowerCase()) || t.subtopics.toLowerCase().includes(search.toLowerCase())));
+
+        return (
+            <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto">
+                {/* Header */}
+                <SharpCard className="mb-8 flex flex-col md:flex-row justify-between items-center gap-5">
+                    <div>
+                        <h1 className="text-3xl md:text-5xl font-black tracking-tighter bg-gradient-to-r from-white to-cyan-300 bg-clip-text text-transparent">ML Roadmap+</h1>
+                        <p className="text-gray-300 text-sm mt-1">64 topics • Five Laws of Learning • Bonus elite modules</p>
+                    </div>
+                    <button onClick={resetProgress} className="px-5 py-2 border border-white/20 hover:border-cyan-400 hover:text-cyan-300 transition-all flex items-center gap-2"><i className="fas fa-undo-alt"></i> Reset</button>
+                </SharpCard>
+
+                {/* Overall progress */}
+                <SharpCard className="mb-8 p-5">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <div className="text-3xl font-black">{completedCount}<span className="text-xl text-gray-400">/{totalTopics}</span></div>
+                            <div className="text-sm text-cyan-300/80">milestones conquered</div>
+                        </div>
+                        <div className="w-full md:w-2/3">
+                            <div className="flex justify-between text-sm mb-1"><span>Total mastery</span><span>{Math.round(overallPercent)}%</span></div>
+                            <div className="h-3 bg-white/10 overflow-hidden"><div className="h-full progress-fill" style={{ width: `${overallPercent}%` }}></div></div>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+                        {phases.map(p => {
+                            const s = phaseStats(p);
+                            return <PhaseProgress key={p} phase={p} completed={s.completed} total={s.total} />;
+                        })}
+                    </div>
+                </SharpCard>
+
+                {/* Phase dropdown & search */}
+                <div className="flex flex-wrap justify-between items-center gap-4 border-b border-white/10 pb-3 mb-6">
+                    <div className="flex items-center gap-3">
+                        <label className="text-sm font-medium text-gray-300">Phase:</label>
+                        <select
+                            value={activePhase}
+                            onChange={(e) => setActivePhase(e.target.value)}
+                            className="phase-select"
+                        >
+                            {phases.map(p => (
+                                <option key={p} value={p}>{p}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="relative w-full sm:w-auto">
+                        <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm"></i>
+                        <input type="text" placeholder="Search topic..." value={search} onChange={e => setSearch(e.target.value)} className="bg-white/10 border border-white/20 py-2 pl-9 pr-4 text-sm w-full sm:w-64 text-white placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-cyan-400" />
+                    </div>
+                </div>
+
+                {/* Topic grid */}
+                <div className="grid grid-cols-responsive gap-5">
+                    {filtered.map((topic, idx) => (
+                        <div key={topic.id} className="card-stagger" style={{ animationDelay: `${idx * 0.02}s` }}>
+                            <TopicCard
+                                topic={topic}
+                                completed={progress[topic.id] || false}
+                                onToggle={toggleTopic}
+                                isExpanded={expandedTopicId === topic.id}
+                                onExpand={toggleExpand}
+                            />
+                        </div>
+                    ))}
+                </div>
+                {filtered.length === 0 && <div className="text-center py-12 text-gray-400"><i className="fas fa-search mr-2"></i> No matching topics.</div>}
+            </div>
+        );
+    };
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
